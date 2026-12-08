@@ -1,0 +1,1 @@
+import"./src-DuRw1uAQ.js";import{t as e}from"./form-motion-qboSf029.js";import{c as t,p as n}from"./app-BXMAJsc2.js";var r=n({async run({element:n,route:r}){await t(),n.isConnected&&window.location.pathname===r.path&&await e(n,!0)}});export{r as default};

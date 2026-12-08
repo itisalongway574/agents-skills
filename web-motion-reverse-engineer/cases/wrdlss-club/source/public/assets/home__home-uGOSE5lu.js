@@ -1,0 +1,1 @@
+import{_ as e}from"./src-DuRw1uAQ.js";var t=e({run({from:e,to:t}){e.element.style.opacity=`0`,t.element.style.opacity=`1`}});export{t as default};

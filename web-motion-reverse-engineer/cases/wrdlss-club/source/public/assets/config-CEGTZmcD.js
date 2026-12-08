@@ -1,0 +1,1 @@
+import{t as e}from"./prismic-BfAay5Il.js";import{o as t}from"./seo-jjsQU3MU.js";import{n}from"./account-copy-SaNtGXRZ.js";var r=e;function i({props:e}){return{title:n.seoTitle.replace(`{brand}`,e.settings.brandTitle),description:n.description,link:[{rel:`canonical`,href:t(`/admin`)}],meta:[{name:`robots`,content:`noindex, nofollow`}]}}export{r as load,i as meta};

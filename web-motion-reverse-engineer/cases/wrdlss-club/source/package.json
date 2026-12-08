@@ -1,0 +1,12 @@
+{
+  "name": "wrdlss-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WRDLSS.club 本地可瀏覽與程式化網格動效學習專案",
+  "scripts": {
+    "dev": "vite --port 5175 --open"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

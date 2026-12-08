@@ -1,0 +1,1 @@
+import{t as e}from"./SystemPage-DA0O_ty1.js";import{t}from"./jsx-runtime-Wy9s6hX0.js";var n=t();function r({agent:t}){return(0,n.jsx)(e,{agent:t})}export{r as default};

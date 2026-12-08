@@ -1,0 +1,1 @@
+import"./src-DuRw1uAQ.js";import{p as e}from"./app-BXMAJsc2.js";var t=new WeakSet,n=e({async run({element:e}){!t.has(e)&&(t.add(e),e.querySelector(`[data-intro-initial]`))||await new Promise(e=>{let t=new CustomEvent(`wrdlss:replay-intro`,{cancelable:!0,detail:{complete:e}});window.dispatchEvent(t),t.defaultPrevented||e()})}});export{n as default};

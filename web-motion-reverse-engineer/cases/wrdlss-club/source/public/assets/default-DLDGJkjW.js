@@ -1,0 +1,1 @@
+import{_ as e,g as t}from"./src-DuRw1uAQ.js";import{n,t as r}from"./form-motion-qboSf029.js";import{t as i}from"./app-BXMAJsc2.js";var a=e({run({from:e,to:a}){return i(a.route.id)&&i(e.route.id)?n(e.element,a.element):i(a.route.id)?r(a.element,!0,e.element,a.element):i(e.route.id)?r(e.element,!1,e.element,a.element):t({from:e,to:a})}});export{a as default};

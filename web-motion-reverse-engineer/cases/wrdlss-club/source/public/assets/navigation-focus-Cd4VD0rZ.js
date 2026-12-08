@@ -1,0 +1,1 @@
+function e(e){let t=()=>{e.removeAttribute(`data-navigation-focus`),e.removeEventListener(`blur`,t),e.removeEventListener(`keydown`,n)},n=e=>{e.key===`Tab`&&t()};e.setAttribute(`data-navigation-focus`,``),e.addEventListener(`blur`,t,{once:!0}),e.addEventListener(`keydown`,n),e.focus({preventScroll:!0}),document.activeElement!==e&&t()}export{e as t};
