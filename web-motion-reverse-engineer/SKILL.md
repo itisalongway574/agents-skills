@@ -70,15 +70,22 @@ description: >-
    - 針對該網站的核心視覺效果，明確列出 **1～2 種可達成相同或近似效果的替代實作途徑**（例如：原生 CSS Scroll-Driven Animations `animation-timeline`、CSS `position: sticky` 取代 JS `pin`、GSAP `Flip` 取代手動計算 `getBoundingClientRect()`、或輕量 Canvas 2D／CSS 取代完整 Three.js）。
    - 客觀比較原站方案與替代途徑在**瀏覽器相容性、無障礙體驗（`prefers-reduced-motion`、鍵盤導覽、原生捲動列）、維護成本與效能**上的權衡。
 
-### Step 5：輸出結構規範（圖解 ＋ 效能 ＋ 替代方案）
+### Step 5：輸出結構規範（圖解 ＋ 核心 Function 順序 ＋ 效能 ＋ 替代方案）
 
-回覆使用者與撰寫 `CASE.md` 時，必須包含以下五個部分：
+回覆使用者與撰寫 `CASE.md` 時，必須包含以下六個部分，禁止只用一句話帶過實現原理：
 
 1. **全域捲動時間軸與空間疊層圖（Mermaid）**：標出實測視窗尺寸、各 Section 的 `scrollY` 區間、`z-index` 與重疊轉場區段。
-2. **核心資料流／狀態機圖（Mermaid）**：呈現「捲動事件 → 進度／阻尼插值（Lerp）→ DOM / WebGL 更新」的計算迴圈。
-3. **效能診斷摘要**：依實測與原始碼，條列載入、CPU、GPU 合成層與記憶體清理（`dispose` / `kill`）的實際表現與潛在風險。
-4. **中立評估與替代實作途徑**：說明原站作法的工程取捨，並提出 1～2 個可替代的實現路徑與適用情境。
-5. **可復用的實作公式**：將該網站的技術模式濃縮為 2～4 個通用前端公式，方便在 Mode B 移植使用。
+2. **核心資料流／狀態機圖（Mermaid）**：呈現「捲動事件 → 進度／阻尼插值（Lerp）→ DOM / WebGL 更新」的計算迴圈（複雜互動可補充 `sequenceDiagram`）。
+3. **核心 Function 運作順序深度拆解（文字 ＋ 好懂示意圖）**：
+   - **禁止簡略帶過**：必須挑出該網站最關鍵的 **2～3 個核心 Function / 模組**，標註真實函式名稱與對應檔案路徑，**先畫出好懂的運作示意圖（Mermaid `flowchart TD` 或 `sequenceDiagram`）**，再依執行先後順序逐一拆解四個階段：
+     1. **初始化階段**：量測並快取哪些幾何尺寸（如 `offsetTop`、`getBoundingClientRect`）、建立哪些狀態變數或 Observer。
+     2. **觸發與輸入階段**：滾輪、觸控、路由切換或 `ScrollTrigger.onUpdate` 進來後，如何正規化數值並寫入目標狀態（`target`）。
+     3. **逐幀計算順序（`rAF` / `ticker` / Timeline）**：每一幀依序執行哪些數學公式（取模循環、阻尼 Lerp、貝茲緩動、邊界判定、`scaleX/scaleY` 換算），以及最終寫入哪個 DOM 屬性或 Canvas API。
+     4. **狀態切換與清理階段**：何時切換互動鎖定（如 `aria` / `pointer-events` / `visibility`），以及 `kill()` / `dispose()` / `close()` 如何釋放資源。
+   - **圖解易讀原則**：Mermaid 圖示需用白話動詞搭配核心變數名稱（例如「截斷捲動並累加 deltaY 至 target」），讓開發者不用先看壓縮碼就能秒懂運作順序。
+4. **效能診斷摘要**：依實測與原始碼，條列載入、CPU、GPU 合成層與記憶體清理（`dispose` / `kill`）的實際表現與潛在風險。
+5. **中立評估與替代實作途徑**：說明原站作法的工程取捨，並提出 1～2 個可替代的實現路徑與適用情境。
+6. **可復用的實作公式**：將該網站的技術模式濃縮為 2～4 個通用前端公式，方便在 Mode B 移植使用。
 
 ### Step 6：本地可維護專案重構與歸檔
 
@@ -86,8 +93,12 @@ description: >-
 2. **清理與補齊**：
    - 使用未執行前的乾淨 HTML，移除第三方追蹤（Plausible / GA）、機器人驗證（Turnstile / reCAPTCHA）與 SRI `integrity` 屬性。
    - 補齊 Step 2 發現的動態 `import()` 模組、CSS 內引用的外部 `.woff2` 字型與缺失圖片。
-3. **模組化與格式化**：
+3. **媒體與字型瘦身（控制 Git 倉庫體積）**：
+   - **影像壓縮**：本地 `source/` 內的點陣圖（`.png`/`.jpg`/`.webp`）若大於展示需求或超過 `150KB`，應以 `cwebp`、`sharp` 或 `sips` 轉為 `.webp` 並限制最大邊長（不超過 `1920px`），避免高解析原圖拖慢 Git 同步。
+   - **字型精簡**：若網站原始載入大量未壓縮 `.otf`／`.ttf`，優先轉檔為 `.woff2`（可縮減約 60%～70% 體積）或僅保留頁面實際使用的字重，並同步更新 CSS `@font-face` 與路徑。
+   - **原因**：本地靜態包的目的是學習動效與重現轉場，未壓縮的媒體與字型會讓跨電腦同步的 Git Repo 急速膨脹。
+4. **模組化與格式化**：
    - 將內嵌 `<script>` 與外部 JS 依 Section 拆分為獨立檔案，CSS 統一本地化資源路徑。
    - 使用 Prettier 格式化 HTML / CSS / Section JS，並在關鍵轉場處加上繁體中文意圖註解（註解只說明角色與意圖，不寫死具體數值參數）。
-4. **雙重驗證**：啟動本地開發伺服器（如 Vite，避免 `file://` CORS 阻擋 ES Module），再用 `ego-browser` 驗證 `scrollHeight`、`ScrollTrigger` 數量、動態 `<canvas>` 掛載與關鍵轉場數值皆與原站一致。
-5. **歸檔登記**：將成品（不含 `node_modules` 與 `dist`）存入 `cases/<site-slug>/source/`，撰寫 `cases/<site-slug>/CASE.md`，並在 [INDEX.md](./INDEX.md) 新增一筆索引。
+5. **雙重驗證**：啟動本地開發伺服器（如 Vite，避免 `file://` CORS 阻擋 ES Module），再用 `ego-browser` 驗證 `scrollHeight`、`ScrollTrigger` 數量、動態 `<canvas>` 掛載與關鍵轉場數值皆與原站一致。
+6. **歸檔登記**：將成品（不含 `node_modules` 與 `dist`）存入 `cases/<site-slug>/source/`，撰寫 `cases/<site-slug>/CASE.md`，並在 [INDEX.md](./INDEX.md) 新增一筆索引。
