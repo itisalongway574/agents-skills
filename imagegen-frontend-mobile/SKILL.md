@@ -134,7 +134,6 @@ Interpretation:
 - If the user says "Android", bias toward stronger Material-like structure and navigation clarity.
 - If the user says "creative social app", increase visual variance and image creativity without sacrificing readability.
 - If the user says "fintech", "health", or "productivity", increase trust, calmness, and structural clarity.
-- Do not be lazy with screen count.
 - If more screens would make the flow better, generate more screens.
 - If more detail renders would make the UI clearer, generate more detail renders.
 - Default toward richer art direction than standard AI mobile output.
@@ -211,8 +210,6 @@ The main deliverable is:
 ## 4. GENERATE ENOUGH SCREENS RULE
 
 Generate enough screens to make the flow feel real.
-
-Do not be lazy with screen count.
 
 If the user asks for:
 - 1 screen → generate 1 screen image

@@ -1,6 +1,6 @@
 ---
 name: comment-style
-description: 本專案的註解撰寫與維護準則——註解只描述「程式碼扮演的角色與意圖」，不寫具體數值參數（數值會變動，寫死就會落後）。Use when writing, reviewing, or fixing code comments in this project, or when comments mention specific magic numbers / tunable values that may drift from the code.
+description: 程式碼註解的撰寫與維護準則——註解只描述「程式碼扮演的角色與意圖」，不寫具體數值參數（數值會變動，寫死就會落後）。Use when writing, reviewing, or fixing code comments in any project, or when comments mention specific magic numbers / tunable values that may drift from the code.
 ---
 
 # 註解撰寫準則（comment-style）
@@ -30,7 +30,7 @@ description: 本專案的註解撰寫與維護準則——註解只描述「程�
 
 - **只能改註解，不能改任何程式碼。** 包含空白、換行、class 字串順序都不能動。改完務必用 `git diff` 確認改動行全是註解。
 - 以**目前的程式碼為準**校對註解：程式碼與註解衝突時，程式碼是對的，修註解去貼合程式碼的「角色」（不是把舊數值更新成新數值——而是把數值整個拿掉、改描述功能）。
-- 註解語法遵守專案規範：`.tsx` / `.jsx` 用 `{/* */}`，`.ts` / `.css` 用 `//` 或 `/* */`，**不要 `<!-- -->`**（會渲染進 DOM）。
+- 註解語法遵守專案規範：`.tsx` / `.jsx` 用 `{/* */}`，`.ts` 用 `//` 或 `/* */`，`.css` 只能用 `/* */`（CSS 沒有 `//`），不要用 `<!-- -->`（會渲染進 DOM）。
 - 維持原本的語言（繁體中文）與排版風格，不順手重排無關段落。
 - 不刪除有價值的「為什麼」說明；精簡的對象是「過期的數值細節」，不是「設計意圖」。
 
