@@ -1,16 +1,20 @@
 ---
 name: framer
 description: >
-  Use when the user wants to design, edit, analyze, or publish a website or web page — creating layouts, editing sections, updating text or images, querying site analytics, managing CMS collections and content, syncing external data, creating or modifying code components, managing color and text styles, handling localization, or publishing deployments. Trigger when the user mentions Framer, references their website or web pages, asks to edit designs, update site content, analyze site traffic or conversions, or work with any Framer project — even if they don't explicitly say 'Framer'.
+  If Framer MCP tools (such as `open_project`) are available, use them instead and do not load this skill. Use when the user wants to design, edit, analyze, or publish a website or web page — creating layouts, editing sections, updating text or images, querying site analytics, managing CMS collections and content, syncing external data, creating or modifying code components, managing color and text styles, handling localization, or publishing deployments. Trigger when the user mentions Framer, references their website or web pages, asks to edit designs, update site content, analyze site traffic or conversions, or work with any Framer project — even if they don't explicitly say 'Framer'.
   **Mandatory precondition**: run `npx @framer/agent@latest setup` and let it complete **BEFORE** loading this skill.
 allowed-tools:
-  - 'Bash(npx @framer/agent:*)'
-  - 'Bash(npx @framer/agent@latest:*)'
+  - 'Bash(npx @framer/agent@latest setup:*)'
+  - 'Bash(npx @framer/agent@latest session:*)'
+  - 'Bash(npx @framer/agent@latest project:*)'
+  - 'Bash(npx @framer/agent@latest apply-changes:*)'
+  - 'Bash(npx @framer/agent@latest read-project:*)'
+  - 'Bash(npx @framer/agent@latest docs:*)'
   - 'Read(/var/folders/b4/ltm0rydx3nl2skq_7hpq9brm0000gn/T/framer/*)'
-  - 'Write(/var/folders/b4/ltm0rydx3nl2skq_7hpq9brm0000gn/T/framer/*)'
-  - 'Read(/Users/jinyenliang/.agents/skills/framer/projects/**)'
-  - 'Read(/Users/jinyenliang/.agents/skills/framer/start-conversation.md)'
+  - 'Read(/Users/jinyenliang/.claude/skills/framer/projects/**)'
 ---
+
+If tools from the Framer MCP server (such as `open_project`) are available in this session, stop: use them instead of this skill and the Framer CLI.
 
 If you didn't run this command before loading the skill, run it now:
 ```bash
@@ -105,8 +109,6 @@ Use `projects/<safeProjectId>/recipes.md` as reference material for static CMS, 
 
 During normal task execution, do not call `framer.agent.getSystemPrompt()` or `framer.agent.getContext()` yourself. `session new` already refreshed their output into the generated files.
 
-If the user explicitly asks to prompt the Framer agent, use `startConversation`, or delegate a design task to Framer's agent, read `start-conversation.md`. Do not read it otherwise.
-
 ## Required Workflow
 
 Every connected-project conversation follows these steps:
@@ -179,9 +181,9 @@ state.collections = await framer.getCollections();
 - `framer` is the connected Framer Server API instance.
 - `state` is an object persisted between exec calls within your session.
 - `console` is available for output.
-- `require` can load sandboxed Node.js modules: fs, path, url, crypto, buffer, util, os.
+- `require` can load these Node.js modules: fs, path, url, crypto, buffer, util, os.
 - Standard globals include `fetch`, `Buffer`, `URL`, `crypto`, and `setTimeout`.
-- `fs` operations are sandboxed to cwd, `/tmp`, and `os.tmpdir()`.
+- `fs` paths are checked against cwd, `/tmp`, and `os.tmpdir()`.
 
 ### Shell Quoting
 

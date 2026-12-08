@@ -94,6 +94,11 @@ if (isStatic) return <StaticPreview />; // Show useful static state
 - Static preview should include visual effects, not just text.
 - Wrapping state updates in `startTransition()` prevents UI blocking and keeps interactions smooth.
 
+### Runtime Safety
+
+- Derive state from props, React state, and refs to your own rendered output; never read it out of the surrounding DOM, for example with `querySelectorAll` or `getBoundingClientRect` on elements the component did not render itself.
+- Anything repeating — `requestAnimationFrame` loops, timers, `MutationObserver`, `ResizeObserver` — must be able to stop: give retries an end condition, skip work when nothing changed, never write into the subtree you observe, and cancel or disconnect everything in the effect cleanup.
+
 ### Text
 
 - For auto-sized components with text, apply `width: max-content` or `minWidth: max-content` to prevent text from collapsing.

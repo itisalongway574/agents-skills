@@ -6,8 +6,12 @@ Changes to the project itself are made by passing a DSL string to `framer.agent.
 - `framer.agent.publish`
 - `framer.agent.queryImages`
 - `framer.agent.queryAnalytics`
+- `framer.agent.queryBandwidth`
+- `framer.agent.getBandwidthLimit`
 - `framer.agent.flattenComponentInstance`
 - `framer.agent.makeExternalComponentLocal`
+- `framer.agent.listComponents`
+- `framer.agent.listIconSets`
 - `framer.agent.readComponentControls`
 - `framer.agent.readIconSetControls`
 - `framer.agent.readIcons`
@@ -30,22 +34,23 @@ Changes to the project itself are made by passing a DSL string to `framer.agent.
 
 ## Control Lookup APIs
 
-- `component controls lookup`: `framer.agent.readComponentControls({ componentIds })` reads controls by component id from `<available-components>`.
-- `icon set controls lookup`: `framer.agent.readIconSetControls({ iconSetNames })` reads controls by icon set name from `<available-icon-sets>`.
-- `icon catalog lookup`: `framer.agent.readIcons({ iconSetName })` lists exact icon names for one icon set by name from `<available-icon-sets>`. Use JavaScript primitives like `filter`, `RegExp`, and `startsWith` to find exact icon names for `+IconNode` commands.
+- `component controls lookup`: `framer.agent.readComponentControls({ componentIds })` reads controls by component id from component catalog lookup.
+- `icon set catalog lookup`: `framer.agent.listIconSets(): { project: { id: string; displayName: string }[], external: { id: string; displayName: string }[], additional: { id: string; displayName: string }[] }` lists icon set entries grouped by current project, external, and additional insertable sets.
+- `icon set controls lookup`: `framer.agent.readIconSetControls({ iconSetIds })` reads controls by icon set id from icon set catalog lookup.
+- `icon catalog lookup`: `framer.agent.readIcons({ iconSetId })` lists exact icon names for one icon set by id from icon set catalog lookup. Use JavaScript primitives like `filter`, `RegExp`, and `startsWith` to find exact icon names for `+IconNode` commands.
 - `layout template controls lookup`: `framer.agent.readLayoutTemplateControls({ layoutTemplateIds })` reads controls by layout template id such as `$layoutTemplateId`.
 - `shader controls lookup`: `framer.agent.readShaderControls({ shaderNames })` reads controls by shader name from `<available-shaders>`.
 Find icon catalog candidates:
 ```javascript
-const iconSetName = "<icon-set-name>";
-const [icons, controlsByIconSetName] = await Promise.all([
-  framer.agent.readIcons({ iconSetName }),
-  framer.agent.readIconSetControls({ iconSetNames: [iconSetName] })
+const iconSetId = "<icon-set-id>";
+const [icons, controlsByIconSetId] = await Promise.all([
+  framer.agent.readIcons({ iconSetId }),
+  framer.agent.readIconSetControls({ iconSetIds: [iconSetId] })
 ]);
 console.log({
-  controls: controlsByIconSetName[iconSetName],
+  controls: controlsByIconSetId[iconSetId],
   menu: icons.filter((name) => /\b(menu|hamburger|bars|panel)\b/iu.test(name)).slice(0, 8),
-  leftArrows: icons.filter((name) => /\bleft\b/iu.test(name) && /\b(?:arrow|chevron)\b/iu.test(name)).filter((name) => !/\b(right|up|down)\b/iu.test(name)).slice(0, 8),
+  leftArrows: icons.filter((name) => /\bleft\b/iu.test(name) && /\b(arrow|chevron)\b/iu.test(name)).filter((name) => !/\b(right|up|down)\b/iu.test(name)).slice(0, 8),
   settings: icons.filter((name) => /\b(settings?|gear|sliders?|faders?|adjustments?)\b/iu.test(name)).filter((name) => !/\b(slash|x|warning)\b/iu.test(name)).slice(0, 8)
 });
 ```
@@ -89,8 +94,12 @@ const pagePath = "<page-path>";
 const page = await framer.agent.getNode({ id: "<tree-to-search-id>" }, { pagePath });
 const updates = [];
 const collect = (node) => {
-  if (node.attributes?.fill === "<search-color-code>") updates.push(node.id);
-  for (const child of node.children ?? []) collect(child);
+  if (node.attributes?.fill === "<search-color-code>") {
+    updates.push(node.id);
+  }
+  for (const child of node.children ?? []) {
+    collect(child);
+  }
 };
 collect(page);
 await framer.agent.applyChanges(
@@ -159,7 +168,9 @@ const collect = (node) => {
   if (node.type === "TextRun" && typeof node.attributes?.text === "string") {
     state.texts.push({ id: node.id, text: node.attributes.text });
   }
-  for (const child of node.children ?? []) collect(child);
+  for (const child of node.children ?? []) {
+    collect(child);
+  }
 };
 collect(root);
 console.log(state.texts);
@@ -248,7 +259,9 @@ const collection = await framer.agent.getNode({ id: "<collection-node-id>" });
 const counts = {};
 for (const item of collection.children ?? []) {
   const referenceIds = JSON.parse(item.attributes?.$control__categories ?? "[]");
-  for (const referenceId of referenceIds) counts[referenceId] = (counts[referenceId] ?? 0) + 1;
+  for (const referenceId of referenceIds) {
+    counts[referenceId] = (counts[referenceId] ?? 0) + 1;
+  }
 }
 const references = await framer.agent.getNodes({ ids: Object.keys(counts) });
 console.log(
@@ -443,6 +456,13 @@ Currently supports `"unsplash"` as the image source.
 `framer.agent.queryAnalytics` runs a read-only ClickHouse query against this site's analytics data and returns an array of row objects.
 - Input shape: `{ query: string, from: string, to?: string }`. `from` and `to` are ISO date strings; `to` defaults to now.
 - Before use, request the `Analytics` guide with `framer.agent.readProject([{"type":"implementation-guide-from-index","name":"Analytics"}])`. It documents the schema, rules, and example queries.
+
+## framer.agent.queryBandwidth
+
+`framer.agent.queryBandwidth` runs a read-only ClickHouse query against this site's aggregated bandwidth usage and returns `{ rows: unknown[], truncated: boolean }`.
+- Input shape: `{ query: string, from: string, to?: string }`. `from` and `to` are ISO date strings; `to` is exclusive and defaults to now.
+- `framer.agent.getBandwidthLimit()` returns this site's monthly bandwidth quota in GB as `{ limitGB: number | null }` (`null` when the plan has no bandwidth limit).
+- Before use, request the `Bandwidth` guide with `framer.agent.readProject([{"type":"implementation-guide-from-index","name":"Bandwidth"}])`. It documents the tables and how to investigate usage.
 
 ## framer.agent.flattenComponentInstance
 

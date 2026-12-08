@@ -2,10 +2,10 @@
 
 ## Project Details
 
-- Project ID: saNmw3rdMevsTtjbIhe6
-- Safe Project ID: saNmw3rdMevsTtjbIhe6
+- Project ID: FTrOh7noj7kNLzID2tRU
+- Safe Project ID: FTrOh7noj7kNLzID2tRU
 - Session ID: 1
-- Generated At: 2026-08-24T05:34:09.320Z
+- Generated At: 2026-11-30T07:25:51.612Z
 - Project inventory: [[project-inventory.md]]
 
 ## How to use this file
