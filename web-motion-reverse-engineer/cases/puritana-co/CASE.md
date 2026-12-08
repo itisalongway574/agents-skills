@@ -40,7 +40,61 @@ flowchart LR
 
 ---
 
-## 三、 可移植開發公式（Mode B 實作參考）
+## 三、 核心 Function 運作順序深度拆解（位於 `source/motion-core-readable.js`）
+
+### 1. `ih()` Intro Loader 飛入對位（進站動畫）
+
+```mermaid
+sequenceDiagram
+    participant UI as "Intro 遮罩 (ih)"
+    participant Loop as "等待迴圈 h()"
+    participant Logo as "Header Logo (logoImgRef)"
+
+    UI->>UI: 計算螢幕正中央 P-Mark 初始框並 scale 0.5 -> 1 進場
+    loop 直到 f >= 1 且 imagesLoaded === true
+        UI->>Loop: 向下滑出 (y: t) 再從上方重置滑入 (y: -t -> 0)
+    end
+    Loop->>UI: 觸發飛躍函式 m() - P-Mark 先放大至 1.1
+    UI->>Logo: 呼叫 getBoundingClientRect() 量測目標真實座標
+    UI->>UI: 將遮罩飛向 Logo 座標與比例 (18.84 / 152)
+    UI->>Logo: onPMarkLanded() 顯示 Header 並淡出遮罩
+```
+
+1. **初始化座標**：在 `useState` 依據 `window.innerWidth`（限制 `200~343px`）算出螢幕正中央的 P-Mark 容器 `left, top, width, height`。
+2. **進場與等待循環 `h()`**：先用 `Z(s, { scale: [0.5, 1], opacity: [0, 1] })` 進場；接著進入 `while(!d)` 迴圈，只要 `f < 1` 或 `!c.current`（圖片尚未載入完成），就持續執行「向下滑出 `y: t, opacity: 0` → 從上方重置 `y: -t -> 0`」。
+3. **飛向目標 `m()`**：一旦 `f >= 1 && imagesLoaded` 成立，先將 `overflow` 設為 `visible` 並把 P-Mark 放大到 `1.1`，接著即時呼叫 `logoImgRef.current.getBoundingClientRect()` 取得 Header Logo 實際位置，同時動畫縮放容器至 `left: t.left, top: t.top, width: t.width * (18.84 / 152)`。
+4. **交棒與清理**：抵達後呼叫 `onPMarkLanded()` 解除 Header 隱藏，最後把遮罩 `opacity` 淡出為 `0` 並呼叫 `onExitComplete()` 卸載元件；`useEffect` cleanup 設 `d = true` 並 `clearTimeout`、`g.cancel()`。
+
+### 2. `Mh()` 虛擬無限循環引擎 與 `Ih()` 邊界等比例擠壓
+
+```mermaid
+flowchart TD
+    Init["1. S() 量測每列 offsetTop/height 與總高 p + 綁定 ResizeObserver"] --> Input["2. wheel / touchmove 攔截原生捲動並累加目標值 _"]
+    Input --> Frame["3. rAF 幀迴圈 ee()"]
+    Frame --> Auto{"是否有 Auto-Intro 驅動?"}
+    Auto -->|"是 (前 3800ms)"| Bez["Ih() 依貝茲 Fh(s) 推進 5×vh"]
+    Auto -->|"否"| Lerp["4. 阻尼追趕: v += (_ - v) * Dh"]
+    Bez --> Lerp
+    Lerp --> Wrap["5. 取模與邊界瞬移: 超出上下緣加減總高 p 回收列"]
+    Wrap --> Move["6. 寫入列位移: translateY(ee px)"]
+    Move --> Edge{"7. Ih() 偵測是否壓到視窗上下邊緣?"}
+    Edge -->|"壓邊列 (a / o)"| Squash["算出露出比例 n - Row scaleY(n) 且內部媒體同步 scaleX(n)"]
+    Edge -->|"完整在視窗內"| Reset["清除 transformOrigin 與 scaleX"]
+```
+
+1. **幾何量測 `S()`**：等待所有 `<img>`/`<video>` 載入後（並掛載 `ResizeObserver(S)`），以第一列為基準快取每列相對位移 `d[t] = offsetTop - m`、列高 `f[t] = offsetHeight` 及總高 `p`。
+2. **事件攔截**：掛載 `{ passive: false }` 的 `wheel` 與 `touchmove` 監聽，呼叫 `e.preventDefault()` 阻斷原生捲動，只將 `deltaY` 累加到目標值 `_`。
+3. **逐幀更新 `ee()`（`rAF`）**：
+   - 若有 `scrollDriverRef`（例如 Intro 自動導覽 `Ih`）先執行並更新 `_`。
+   - 執行指數阻尼追趕：`v += (_ - v) * Dh`。
+   - 計算循環位移 `h = (v % p + p) % p` 與每列位置 `c = ((d[t] - h) % p + p) % p`；若 `c` 超出視窗上下邊界，則加減 `p` 將該列「瞬移回收」到另一端。
+   - 計算視差修正 `ee = C + r * (y / 2 - w)`，寫入 `e.style.transform = translateY(ee px)`，最後呼叫 `onAfterTickRef.current(s.current, y)`。
+4. **雙軸等比例擠壓（`Ih`）**：在 `onAfterTickRef` 找出頂部跨出螢幕上緣的列 `a` 與底部跨出螢幕下緣的列 `o`，計算露出比例 `n = clamp(1 + visualTop / itemHeight, 0, 1)`，將 `Row` 設為 `transformOrigin: 'top'`、`translateY(-offsetTop) scaleY(n)`，同時把內部媒體設為 `transformOrigin: 'top ' + side`、`scaleX(n)`（`o` 列則對稱錨定 `'bottom'`），確保卡片縮進螢幕邊角時完全不拉扁變形。
+5. **清理階段**：`useEffect` cleanup 移除 `wheel` / `touch` 監聽、`cancelAnimationFrame(y)` 與 `w.disconnect()`。
+
+---
+
+## 四、 可移植開發公式（Mode B 實作參考）
 
 1. **無捲動條的無限循環清單（Virtual Infinite Loop）**
    - 停用原生捲動（`lenis.stop()`），攔截 `wheel` 與 `touchmove`（`{ passive: false }`），將 `deltaY` 累加到 `target`，再用 `rAF` 做線性阻尼 `v += (target - v) * damping`。
