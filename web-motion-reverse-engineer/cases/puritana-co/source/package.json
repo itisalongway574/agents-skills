@@ -1,0 +1,12 @@
+{
+  "name": "puritana-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Puritana.co 本地可瀏覽與轉場學習專案",
+  "scripts": {
+    "dev": "vite --port 5174 --open"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
