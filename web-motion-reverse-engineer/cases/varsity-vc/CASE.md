@@ -78,7 +78,35 @@ flowchart LR
 
 ---
 
-## 四、 本地 Source 啟動方式
+## 四、 效能診斷摘要（實測與原始碼審計）
+
+* **載入與資源體積**：
+  * 圖片資產（`2.1 MB`，多為 `.webp`/`.svg`）與字型（`120 KB`，3 支 `.woff2`）控制得相當精簡。
+  * **缺點**：JS 總量達 **1.8 MB**（含 jQuery、Webflow runtime、GSAP 全家桶），且 `scenes-manifesto.js` 與 `scenes.js` **各自獨立打包了一整份 Three.js r160**，造成重複下載與解析開銷。
+* **CPU 與 Main Thread**：
+  * `scenes-manifesto.js`、`scenes.js` 與 `talent-parallax.js` 皆正確使用 `IntersectionObserver` 延遲載入或在離屏時暫停 `rAF`。
+  * **缺點**：`manifesto.js` 的 `requestAnimationFrame(F)` 迴圈未依 `t.visible` 暫停，捲離後仍持續空轉計算 Lerp；此外 `principles-transition.js` 透過輪詢等待 `principles.js` 建立 `ScrollTrigger` 後再 `kill()` 重建，增加初始化計算成本。
+* **GPU 與合成層**：
+  * 絕大多數位移與縮放皆使用 `transform` 與 `opacity`（GPU 合成）。
+  * **注意點**：`hero.js` 退場階段對 `.headline` 執行動畫 `filter: blur(8px)`，以及 `portfolio.js` / `footer-reveal.js` 使用 `clip-path: inset(...)` 動畫，在低階裝置或大面積區域上會增加 GPU Raster/Paint 負擔。
+* **記憶體與無障礙**：
+  * `hero.js` 在 `resize` 重建時有完整呼叫 `ScrollTrigger.kill()` 與 `SplitText.revert()`；`portfolio.js` 與 `events.js` 亦有回傳清理函式呼叫 `dispose()`。
+  * **無障礙表現良好**：9 個核心互動／轉場腳本皆有實作 `prefers-reduced-motion: reduce` 降級保護。
+
+---
+
+## 五、 中立架構評估與替代實作途徑
+
+* **整體評價**：這套架構是為了在 **Webflow 限制下** 強行拼裝出「電影級跨區轉場」的結果（利用負邊距 `-100svh/-120svh` 與內嵌腳本接管既有腳本）。視覺接軌極為細膩，但代價是**狀態高度耦合**——只要某個 Section 高度調整，就必須同步校對負邊距與覆寫腳本。
+* **替代途徑 1（自建工程化專案時）**：
+  * 將各 Section 拆成獨立模組並**共用單一 `three` 套件實例**，避免雙份 Three.js Bundle。
+  * 用統一的 Timeline Controller 管理 Hero → Manifesto → Principles，取代「先建立再 `kill()` 覆寫」的 Patch 寫法。
+* **替代途徑 2（追求極致輕量、不要 WebGL 時）**：
+  * Hero 退場與 Principles 進場的視覺層疊，可用原生 **CSS `position: sticky` ＋ CSS Scroll-Driven Animations（`animation-timeline: view()`）** 實作，能把 JS 體積砍掉 80% 以上，且完全不依賴 GSAP `pin`。
+
+---
+
+## 六、 本地 Source 啟動方式
 
 ```bash
 cd source
