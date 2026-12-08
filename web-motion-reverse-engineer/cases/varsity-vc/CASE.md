@@ -58,7 +58,55 @@ flowchart LR
 
 ---
 
-## 三、 可移植開發公式（Mode B 實作參考）
+## 三、 核心 Function 運作順序深度拆解
+
+### 1. `se()` 與時間軸 `b`（位於 `source/public/js/sections/hero.js`）
+
+```mermaid
+flowchart TD
+    S1["1. 初始化與清理 - kill 舊 Trigger 與 SplitText revert"] --> S2["2. 動態建置 DOM - 6格 .item + 飛入詞彙 + 格線 + SplitText"]
+    S2 --> S3["3. 播進場動畫 U - 底圖縮回 scale 1 且文字滑入後移除遮罩"]
+    S3 --> S4["4. 綁定主捲動軸 b - pin .stage, 總長 3300 + 1400 + 100svh"]
+    S4 --> S5{"5. onUpdate 即時判斷進度"}
+    S5 -->|"progress <= 0.0001"| L1["ai true - 啟用導覽列點擊"]
+    S5 -->|"progress >= 0.75"| L2["xi - 啟動標籤 MotionPath 漂浮"]
+    S4 --> S6["6. 最後 100svh 退場 - .zoom 縮至 0.58 且 .headline 模糊淡出"]
+```
+
+1. **初始化與清理**：先呼叫 `b.scrollTrigger.kill()`、`D.revert()`、`q.revert()` 清除舊的 ScrollTrigger 與 SplitText 包裝，量測 `.stage` 寬高與 `be/Se`（底圖自然尺寸）算出 `cover` 比例與置中偏移 `Le, De`。
+2. **動態建置 DOM**：建立 6 格 `.item`（內含 `.media` 與 `.dim`）、飛入詞彙 `.item--fly`（`p` 與 `d` 陣列）、格線 `.gridlines` 與導覽 `.navrow`，並對 `.hero-title` 與 `.headline` 執行 `SplitText`。
+3. **進場動畫 `U`**：先建立並執行 `U` Timeline（`.intro-img__photo` 從 `scale: 1.28` 縮回 `1`，格線 `scaleX/scaleY` 展開，文字 `yPercent: 110 -> 0`），完成後移除 `.intro-img`。
+4. **捲動時間軸 `b`（`pin: m, scrub: .3`）**：總捲動距離 `Ot = 3300 + 1400 + ke`（`ke` 為視窗高度）：
+   - 前段將標題、格線、Topbar 移出，`.final-bg` 淡入，指定格子展開 `.fill` 並飛往指定座標形成標籤。
+   - 後段 `.headline` 逐行進場後，於最後 `ke` 距離內同步執行 `.zoom` `scale -> 0.58`、`.headline` `scale -> 0.6`＋`filter: blur(8px)`＋`opacity -> 0`，為下方 `.hero-overlap`（`-100svh`）讓出畫面。
+5. **事件與鎖定**：`onUpdate` 根據 `u.progress <= 1e-4` 切換 `ai()`（控制導覽連結 `tabindex` 與點擊有效），並於 `u.progress * Ot / 3300 >= 0.75` 啟動標籤漂浮 `Mt()`（GSAP `MotionPathPlugin`）。
+
+### 2. `F()` 與 `take()`（位於 `source/public/js/sections/manifesto.js` 與 `principles-transition.js`）
+
+```mermaid
+sequenceDiagram
+    participant ST as ScrollTrigger
+    participant RAF as "manifesto.js F()"
+    participant DOM as "DOM & Three.js Canvas"
+    participant PT as "principles-transition.js take()"
+
+    ST->>RAF: onUpdate 寫入 t.enterTarget, t.slide, t.exitTarget, t.energy
+    loop 每一幀 requestAnimationFrame
+        RAF->>RAF: Lerp 阻尼平滑 (exit * 0.07, enter * 0.12, energy * 0.94)
+        RAF->>DOM: 更新 .co 位置/縮放與 [data-manifesto-row] 上移 -60vh
+        RAF->>DOM: t.exit > 0.7 時淡出 Three.js Canvas 並呼叫 d.frame(t)
+    end
+    PT->>ST: 輪詢取得舊 sig Trigger 並 kill 舊原則區觸發器
+    PT->>ST: 重建 .backers 溶解 (top bottom -> top top) 與 .principles 放大進場
+```
+
+1. **輸入寫入目標（`manifesto.js`）**：第一個 `ScrollTrigger`（`pin: true, +2200px`）在 `onUpdate` 將 `progress` 拆成 `t.slide`（前 `900/2200`）與 `t.exitTarget`（後 `1300/2200`），並由 `getVelocity()` 累加 `t.energy`；第二個 `ScrollTrigger`（`top bottom -> top top`）寫入 `t.enterTarget`。
+2. **逐幀阻尼迴圈 `F()`**：每幀執行 `t.energy *= 0.94`、`t.exit += (t.exitTarget - t.exit) * 0.07`、`t.enter += (t.enterTarget - t.enter) * 0.12`；依序更新每個 `.co` 的 `translateY/scale/opacity`，再將 `[data-manifesto-row]` 上推 `-60vh` 並淡出，最後在 `t.exit > 0.7` 時把 Three.js `<canvas>` 淡出並呼叫 `d.frame(t)`。
+3. **跨區接管 `take()`（`principles-transition.js`）**：輪詢取得 `principles.js` 建立的 `sig` ScrollTrigger，將其與舊 Section Trigger 一併 `kill()`，改建三個新觸發器：`.backers` 在 `top bottom -> top top` 溶解為 `opacity: 0`；`.principles` 在 `top top -> +=60svh` 放大淡入；`sigStart()` 抵達時播放 `DrawSVG` 簽名。
+
+---
+
+## 四、 可移植開發公式（Mode B 實作參考）
 
 1. **Lenis × GSAP 同頻驅動（消滅果凍抖動）**
    - 關閉 Lenis `autoRaf`，改由 `gsap.ticker.add(t => lenis.raf(t * 1000))` 與 `gsap.ticker.lagSmoothing(0)` 驅動，並在 `lenis.on("scroll", ScrollTrigger.update)` 同步。
