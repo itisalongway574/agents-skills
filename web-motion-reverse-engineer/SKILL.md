@@ -17,7 +17,7 @@ description: >-
 收到請求時，先判斷屬於哪一種任務：
 
 - **Mode A：逆向拆解與歸檔**（使用者提供網址、HTML 或要求拆解網站）
-  → 依序執行下方的 Step 1 ～ Step 5，並在完成後將案例寫入 `cases/<site-slug>/CASE.md`、可執行原始碼存入 `cases/<site-slug>/source/`，並更新 [INDEX.md](./INDEX.md)。
+  → 依序執行下方的 Step 1 ～ Step 6，並在完成後將案例寫入 `cases/<site-slug>/CASE.md`、可執行原始碼存入 `cases/<site-slug>/source/`，並更新 [INDEX.md](./INDEX.md)。
 - **Mode B：實作 Three.js / GSAP / Scroll Animation 動態網頁**（使用者要開發新功能、轉場或互動頁面）
   1. **先查目錄再寫碼**：先讀取 [INDEX.md](./INDEX.md)，找出與當前需求相符的轉場模式、Three.js 整合方式或捲動編排案例。
   2. **按需載入**：讀取匹配案例的 `cases/<site-slug>/CASE.md`（掌握公式與地雷）與 `cases/<site-slug>/source/` 中的關鍵片段（例如 Lenis × `gsap.ticker` 同步、IntersectionObserver 延遲掛載 Three.js、負邊距溶解轉場）。
@@ -56,15 +56,31 @@ description: >-
    - **Sticky 舞台 ＋ 佔位 Hold**：是否以 CSS `position: sticky` 搭配空佔位高度取代高耗能的 JS `pin`。
    - **統一 Ticker 驅動**：平滑捲動與動畫引擎是否共用同一個 `rAF` / `gsap.ticker`，避免畫面抖動。
 
-### Step 4：輸出結構規範（圖解 ＋ 公式提煉）
+### Step 4：效能審計與中立架構評估（Performance & Neutral Critique）
 
-回覆使用者與撰寫 `CASE.md` 時，必須包含以下三個部分：
+**立場原則**：嚴禁一味吹捧原站實作（如「極致流暢」、「神級架構」），也不要為反對而過度質疑。所有判斷必須以實測數據與原始碼事實為依據，客觀呈現「視覺效果背後的工程代價」與「其他可行途徑」。
+
+1. **四維效能審計（僅報告實際觀測到的風險與優化點）**：
+   - **載入速度與資源體積**：檢查首屏 JS/CSS 大小、字型數量與格式（例如 `.woff2` vs 未壓縮 `.otf`）、影片／WebGL／高解析圖片是否有 `IntersectionObserver` 延遲載入或直接阻塞首屏。
+   - **CPU 與 Main Thread**：檢查 `rAF` 迴圈在元素離開視窗後是否有 `cancelAnimationFrame`（是否空轉）、捲動過程是否反覆讀取 `offsetTop`／`getBoundingClientRect()` 與寫入 `style` 造成 Layout Thrashing。
+   - **GPU 與合成層（Compositing）**：區分純 GPU 合成屬性（`transform`、`opacity`）與可能觸發 Paint/Layout 的動畫屬性（`filter: blur()`、`clip-path`、`top/left/width/height`），並檢查 `will-change` 是否過度建立合成層。
+   - **記憶體與資源清理**：檢查事件監聽器、`ResizeObserver` / `IntersectionObserver`、GSAP `ScrollTrigger.kill()`、Three.js `geometry / material / texture / renderer.dispose()` 是否成對釋放，避免 SPA 換頁或視窗縮放重建時發生記憶體洩漏。
+
+2. **中立評估與替代途徑比較**：
+   - 針對該網站的核心視覺效果，明確列出 **1～2 種可達成相同或近似效果的替代實作途徑**（例如：原生 CSS Scroll-Driven Animations `animation-timeline`、CSS `position: sticky` 取代 JS `pin`、GSAP `Flip` 取代手動計算 `getBoundingClientRect()`、或輕量 Canvas 2D／CSS 取代完整 Three.js）。
+   - 客觀比較原站方案與替代途徑在**瀏覽器相容性、無障礙體驗（`prefers-reduced-motion`、鍵盤導覽、原生捲動列）、維護成本與效能**上的權衡。
+
+### Step 5：輸出結構規範（圖解 ＋ 效能 ＋ 替代方案）
+
+回覆使用者與撰寫 `CASE.md` 時，必須包含以下五個部分：
 
 1. **全域捲動時間軸與空間疊層圖（Mermaid）**：標出實測視窗尺寸、各 Section 的 `scrollY` 區間、`z-index` 與重疊轉場區段。
 2. **核心資料流／狀態機圖（Mermaid）**：呈現「捲動事件 → 進度／阻尼插值（Lerp）→ DOM / WebGL 更新」的計算迴圈。
-3. **可復用的實作公式**：將該網站的獨門技巧濃縮為 2～4 個通用前端模式，方便在 Mode B 移植使用。
+3. **效能診斷摘要**：依實測與原始碼，條列載入、CPU、GPU 合成層與記憶體清理（`dispose` / `kill`）的實際表現與潛在風險。
+4. **中立評估與替代實作途徑**：說明原站作法的工程取捨，並提出 1～2 個可替代的實現路徑與適用情境。
+5. **可復用的實作公式**：將該網站的技術模式濃縮為 2～4 個通用前端公式，方便在 Mode B 移植使用。
 
-### Step 5：本地可維護專案重構與歸檔
+### Step 6：本地可維護專案重構與歸檔
 
 1. **保護原檔**：一律建立獨立資料夾，絕不覆蓋或刪除使用者原本下載的檔案。
 2. **清理與補齊**：
