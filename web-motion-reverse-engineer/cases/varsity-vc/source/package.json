@@ -1,0 +1,14 @@
+{
+  "name": "varsity-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Varsity.vc 本地可維護與轉場學習專案",
+  "scripts": {
+    "dev": "vite --port 5173 --open",
+    "preview": "vite preview --port 4173"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "vite": "^6.0.0"
+  }
+}
