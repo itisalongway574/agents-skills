@@ -1,0 +1,362 @@
+:root {
+  --silver: #c9c9c9;
+  --copper: #ff661a;
+  --foreground: #141210;
+  --color-background: #c9c9c9;
+  --spacing-global: 20px;
+  --spacing-coin: clamp(260px, 33vw, 550px);
+  --spacing-step: 56px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--silver);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+/* 導覽列 */
+.site-nav {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  gap: 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid rgba(20, 18, 16, 0.12);
+}
+
+.pill-cta {
+  background: var(--copper);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* 點陣背景 */
+.dot-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  --dot-d: 3px;
+  --dot-gap: calc(var(--dot-d) * 11);
+  background-image: radial-gradient(
+    circle at center,
+    rgba(20, 18, 16, 0.25) calc(var(--dot-d) / 2),
+    transparent calc(var(--dot-d) / 2 + 0.5px)
+  );
+  background-size: var(--dot-gap) var(--dot-gap);
+}
+
+/* 1. Hero 區：長捲動軌道 + Sticky 天空舞台 */
+.hero-section {
+  position: relative;
+  height: 679.2svh;
+}
+
+.hero-sky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--silver);
+}
+
+.hero-sunrise {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #c9c9c9 0%,
+    #c9c9c9 45%,
+    #e8a888 78%,
+    #ff661a 100%
+  );
+  opacity: calc(1 - var(--leave, 0));
+}
+
+.cloud-gl {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.hero-statement {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-global);
+}
+
+.hero-claim {
+  font-size: clamp(24px, 3.4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  opacity: var(--read, 0);
+  transform: translateY(calc((1 - var(--read, 0)) * 20px));
+  transition: opacity 0.1s linear;
+}
+
+/* 2. Lineup 區：Sticky 硬幣 + 雙欄名單圓弧避讓 */
+.lineup {
+  position: relative;
+  background: var(--silver);
+}
+
+.coin-pin {
+  position: sticky;
+  top: 50svh;
+  z-index: 2;
+  height: 0;
+}
+
+.coin {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--spacing-coin);
+  aspect-ratio: 1;
+  transform: translate(-50%, calc(-50% + var(--coin-lift, 0px)));
+  pointer-events: none;
+}
+
+.coin-gl {
+  width: 100%;
+  height: 100%;
+}
+
+.coin-meta {
+  position: absolute;
+  top: calc(var(--spacing-coin) / 2 + 12px);
+  left: 50%;
+  transform: translate(-50%, var(--coin-lift, 0px));
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.coin-meta.is-on {
+  opacity: 1;
+}
+
+.lineup-list {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(var(--rows, 11), minmax(var(--spacing-step), auto));
+  grid-auto-flow: column;
+  align-items: center;
+  padding: 55vh 0;
+  list-style: none;
+}
+
+.lineup-cell-l {
+  text-align: right;
+  padding-right: 24px;
+}
+
+.lineup-cell-r {
+  text-align: left;
+  padding-left: 24px;
+}
+
+.lineup-name {
+  display: inline-block;
+  font-size: clamp(22px, 3vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  color: var(--foreground);
+  text-decoration: none;
+  transform: translateX(var(--x, 0px));
+  transition: color 0.16s ease;
+}
+
+.lineup-name:hover {
+  color: var(--copper);
+}
+
+/* 3. Schedule 區：Sticky 舞台 + 垂直卡片堆疊 */
+.schedule {
+  position: relative;
+  z-index: 10;
+  height: var(--schedule-h, 520svh);
+}
+
+.schedule-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+.schedule-day {
+  position: absolute;
+  inset: 0;
+  z-index: calc(10 + var(--index, 0));
+  translate: 0 var(--y, calc(var(--index, 0) * 100svh));
+  will-change: translate;
+  background-color: var(--silver);
+  background-image: linear-gradient(
+    var(--luz-ang, 180deg),
+    var(--hue) 0%,
+    var(--silver) var(--tint, 62%)
+  );
+  border-top: 1px solid rgba(20, 18, 16, 0.2);
+}
+
+.schedule-band {
+  padding: 24px var(--spacing-global) 16px;
+}
+
+.schedule-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.schedule-date,
+.schedule-weekday {
+  font-size: clamp(36px, 6.5vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.schedule-body {
+  padding: 20px var(--spacing-global);
+  clip-path: inset(0 0 var(--cut, 0px) 0);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  border-top: 1px solid var(--foreground);
+  padding-top: 16px;
+}
+
+.schedule-slot {
+  border-right: 1px solid rgba(20, 18, 16, 0.2);
+  padding-right: 16px;
+}
+
+.slot-time {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.schedule-slot h3 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+/* 4. Partners */
+.sponsors {
+  position: relative;
+  padding: 120px var(--spacing-global);
+  background: linear-gradient(180deg, #b8e1f5 0%, var(--silver) 100%);
+  text-align: center;
+}
+
+.sponsors h2 {
+  font-size: 20px;
+  margin-bottom: 40px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sponsors-marquee {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 48px;
+  font-size: clamp(20px, 2.5vw, 34px);
+  font-weight: 800;
+}
+
+/* 5. Footer */
+.site-footer {
+  position: relative;
+  height: 100svh;
+  background: var(--foreground);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.footer-rain {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.footer-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+}
+
+.footer-title {
+  font-size: clamp(40px, 8vw, 120px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.footer-sub {
+  margin-top: 12px;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule {
+    height: auto !important;
+  }
+  .schedule-stage {
+    position: static;
+    height: auto;
+  }
+  .schedule-day {
+    position: relative;
+    translate: none !important;
+  }
+}

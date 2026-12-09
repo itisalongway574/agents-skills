@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Superlocal 2026 — Motion Reverse Study</title>
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#sprlcl" class="pill pill-active">2026</a>
+      <a href="#lineup" class="pill">Lineup</a>
+      <a href="#cronograma" class="pill">Schedule</a>
+      <a href="#sponsors" class="pill">Partners</a>
+      <a href="#footer" class="pill pill-cta">Tickets</a>
+    </nav>
+
+    <main>
+      <!-- Hero: 679.2svh 捲動軌道 + Sticky WebGL 雲層與點陣字標變形 -->
+      <section id="sprlcl" class="hero-section" data-intro="corriendo">
+        <div class="hero-sky">
+          <div class="hero-sunrise" aria-hidden="true"></div>
+          <div class="dot-grain" aria-hidden="true"></div>
+          <canvas id="hero-canvas" class="cloud-gl" aria-hidden="true"></canvas>
+          <div class="hero-statement">
+            <p class="hero-claim">Where design is put into circulation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lineup: Sticky 3D 硬幣 + 雙欄名單圓形輪廓避讓 -->
+      <section id="lineup" class="lineup">
+        <div class="dot-grain" aria-hidden="true"></div>
+        <div class="coin-pin">
+          <div class="coin">
+            <div id="coin-gl" class="coin-gl"></div>
+          </div>
+          <div class="coin-meta">
+            <span id="coin-speaker-name" class="pill pill-cta"></span>
+            <span id="coin-speaker-role" class="pill"></span>
+          </div>
+        </div>
+        <ul id="lineup-list" class="lineup-list"></ul>
+      </section>
+
+      <!-- Schedule: Sticky 舞台 + 多日彩色卡片垂直堆疊與邊緣頂起硬幣 -->
+      <section id="cronograma" class="schedule">
+        <div id="schedule-stage" class="schedule-stage">
+          <article class="schedule-day" data-day data-index="0" style="--hue: #ff661a">
+            <div class="schedule-band">
+              <div class="schedule-head">
+                <span class="schedule-date">08.09</span>
+                <span class="schedule-weekday">TUESDAY</span>
+              </div>
+            </div>
+            <div class="schedule-body">
+              <div class="schedule-grid">
+                <div class="schedule-slot">
+                  <span class="slot-time">16:00hs</span>
+                  <h3>Workshop: Light on what's on show</h3>
+                  <p>Tríos x TATú (UY)</p>
+                </div>
+                <div class="schedule-slot">
+                  <span class="slot-time">18:00hs</span>
+                  <h3>Opening Toast</h3>
+                  <p>By invitation only</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="schedule-day" data-day data-index="1" style="--hue: #f3c159">
+            <div class="schedule-band">
+              <div class="schedule-head">
+                <span class="schedule-date">09.09</span>
+                <span class="schedule-weekday">WEDNESDAY</span>
+              </div>
+            </div>
+            <div class="schedule-body">
+              <div class="schedule-grid">
+                <div class="schedule-slot">
+                  <span class="slot-time">10:00hs</span>
+                  <h3>Workshop: The craft is a manifesto too</h3>
+                  <p>Isho (UY)</p>
+                </div>
+                <div class="schedule-slot">
+                  <span class="slot-time">14:00hs</span>
+                  <h3>Workshop: Expressive typography</h3>
+                  <p>Caja Baja (UY)</p>
+                </div>
+                <div class="schedule-slot">
+                  <span class="slot-time">14:00hs</span>
+                  <h3>Workshop: Fewer formulas, more context</h3>
+                  <p>Carolina Ocampo &amp; Lucía Stagnaro (UY)</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="schedule-day" data-day data-index="2" style="--hue: #d896ff">
+            <div class="schedule-band">
+              <div class="schedule-head">
+                <span class="schedule-date">10.09</span>
+                <span class="schedule-weekday">THURSDAY</span>
+              </div>
+            </div>
+            <div class="schedule-body">
+              <div class="schedule-grid">
+                <div class="schedule-slot">
+                  <span class="slot-time">11:00hs</span>
+                  <h3>Talk: Craft &amp; Technology</h3>
+                  <p>Slantis (AR)</p>
+                </div>
+                <div class="schedule-slot">
+                  <span class="slot-time">16:00hs</span>
+                  <h3>Talk: The Human &amp; The Machine</h3>
+                  <p>Superside (GLOBAL)</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="schedule-day" data-day data-index="3" style="--hue: #94d2f4">
+            <div class="schedule-band">
+              <div class="schedule-head">
+                <span class="schedule-date">11.09</span>
+                <span class="schedule-weekday">FRIDAY</span>
+              </div>
+            </div>
+            <div class="schedule-body">
+              <div class="schedule-grid">
+                <div class="schedule-slot">
+                  <span class="slot-time">15:00hs</span>
+                  <h3>Closing Conference &amp; Party</h3>
+                  <p>Montevideo, Uruguay</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Partners -->
+      <section id="sponsors" class="sponsors">
+        <h2>Partners &amp; Friends</h2>
+        <div class="sponsors-marquee">
+          <span>HELLOHELLO</span>
+          <span>ORT DISEÑO</span>
+          <span>UCU</span>
+          <span>GALA</span>
+          <span>CUCHARA</span>
+          <span>FROM:</span>
+          <span>TRÍOS</span>
+          <span>RESET TYPE</span>
+        </div>
+      </section>
+
+      <!-- Footer: 離屏烘焙 24 幀硬幣 Sprite Sheet + 2D Canvas 硬幣雨 -->
+      <footer id="footer" class="site-footer">
+        <canvas id="footer-rain" class="footer-rain" aria-hidden="true"></canvas>
+        <div class="footer-content">
+          <p class="footer-title">SUPERLOCAL 2026</p>
+          <p class="footer-sub">Move cursor or click to spawn coins</p>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
